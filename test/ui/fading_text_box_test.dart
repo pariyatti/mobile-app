@@ -24,6 +24,7 @@ void main() {
               child: FadingTextBox(
                 expanded: expanded,
                 onExpand: onExpand ?? () {},
+                text: SizedBox(key: const Key("fading"), width: 100, height: height),
                 child: SizedBox(key: const Key("text"), width: 100, height: height),
               ),
             ),
@@ -45,6 +46,21 @@ void main() {
     await tester.pump();
     expect(tester.getSize(find.byType(FadingTextBox)).height, 400);
     expect(overlay(), findsNothing);
+  });
+
+  testWidgets('the quote mark is behind the fading text, not over it', (tester) async {
+    await tester.pumpWidget(box(400, expanded: false));
+    await tester.pump();
+    // Later children of a Stack are painted over earlier ones.
+    final layers = tester
+        .widgetList(find.descendant(
+          of: find.byType(FadingTextBox),
+          matching: find.byWidgetPredicate((w) => w is Image || w.key == const Key("fading")),
+        ))
+        .toList();
+    expect(layers.length, 2);
+    expect(layers.first, isA<Image>());
+    expect(layers.last.key, const Key("fading"));
   });
 
   testWidgets('short text is shown whole', (tester) async {

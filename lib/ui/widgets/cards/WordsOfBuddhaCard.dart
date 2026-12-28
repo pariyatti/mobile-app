@@ -101,6 +101,7 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
                     FadingTextBox(
                       expanded: _expanded,
                       onExpand: () => setState(() => _expanded = true),
+                      text: buildWords(),
                       child: buildOverlayWords(),
                     ),
                     buildButtonFooter(),
@@ -132,58 +133,62 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
                 )
               )
             ),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: loaded,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _translationVisible = !_translationVisible;
-                          });
-                        },
-                        child: getPaliText(),
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: _translationVisible,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: GestureDetector(
-                        onDoubleTap: () {
-                          setState(() {
-                            _chanting = _chanting.tryToggle();
-                          });
-                          log2("Discourse chanting toggled by double-tap: ${_chanting.isSpecialVisible}");
-                        },
-                        child: getTranslationText(),
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: _citationVisible,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: getCitationText(),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            buildWords(),
           ],
         ),
       ),
+    );
+  }
+
+  Widget buildWords() {
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: loaded,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _translationVisible = !_translationVisible;
+                  });
+                },
+                child: getPaliText(),
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: _translationVisible,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: GestureDetector(
+                onDoubleTap: () {
+                  setState(() {
+                    _chanting = _chanting.tryToggle();
+                  });
+                  log2("Discourse chanting toggled by double-tap: ${_chanting.isSpecialVisible}");
+                },
+                child: getTranslationText(),
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: _citationVisible,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: getCitationText(),
+              ),
+            ),
+          ),
+      ],
     );
   }
 

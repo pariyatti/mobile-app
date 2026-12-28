@@ -98,6 +98,7 @@ class _DohaCardState extends State<DohaCard> {
                     FadingTextBox(
                       expanded: _expanded,
                       onExpand: () => setState(() => _expanded = true),
+                      text: buildWords(),
                       child: buildOverlayWords(),
                     ),
                     buildButtonFooter(),
@@ -129,40 +130,44 @@ class _DohaCardState extends State<DohaCard> {
                 )
               )
             ),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: loaded,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _translationVisible = !_translationVisible;
-                          });
-                        },
-                        child: getPaliText(),
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: _translationVisible,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: getTranslationText(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            buildWords(),
           ],
         ),
       ),
+    );
+  }
+
+  Widget buildWords() {
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: loaded,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _translationVisible = !_translationVisible;
+                  });
+                },
+                child: getPaliText(),
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: _translationVisible,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: getTranslationText(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
