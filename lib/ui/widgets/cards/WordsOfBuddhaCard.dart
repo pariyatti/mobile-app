@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:patta/app/log.dart';
 import 'package:patta/app/preferences.dart';
@@ -10,14 +11,15 @@ import 'package:patta/model/Language.dart';
 import 'package:patta/app/I18n.dart';
 import 'package:patta/ui/common/audio_button.dart';
 import 'package:patta/ui/common/bookmark_button.dart';
+import 'package:patta/ui/common/card_footer.dart';
 import 'package:patta/ui/common/card_header.dart';
-import 'package:patta/ui/common/info_button.dart';
+import 'package:patta/ui/common/fading_text_box.dart';
+import 'package:patta/ui/common/more_button.dart';
 import 'package:patta/ui/common/share_button.dart';
 import 'package:patta/model/WordsOfBuddhaCardModel.dart';
 import 'package:patta/app/style.dart';
 import 'package:patta/app/app_themes.dart';
 import 'package:patta/ui/common/shared_image.dart';
-import 'package:patta/ui/common/toggle.dart';
 import 'package:url_launcher/link.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -34,7 +36,8 @@ class WordsOfBuddhaCard extends StatefulWidget {
 class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
   final GlobalKey _renderKey = new GlobalKey();
   bool _translationVisible = true;
-  Toggle _citationToggle = new Toggle(isActive: false);
+  bool _expanded = false;
+  bool _citationVisible = false;
   late Chanting _chanting;
   Language _selectedLanguage = Language.eng;
   late bool loaded;
@@ -95,7 +98,11 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     CardHeader(context, I18n.get("words_of_the_buddha"), Theme.of(context).colorScheme.surface),
-                    buildOverlayWords(),
+                    FadingTextBox(
+                      expanded: _expanded,
+                      onExpand: () => setState(() => _expanded = true),
+                      child: buildOverlayWords(),
+                    ),
                     buildButtonFooter(),
                   ],
                 ),
@@ -165,7 +172,7 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: Visibility(
-                    visible: _citationToggle.isActive,
+                    visible: _citationVisible,
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
                       child: getCitationText(),
@@ -214,45 +221,44 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
     ]);
   }
 
-  Container buildButtonFooter() {
-    log2("Rebuilding button footer");
-    return Container(
-      color: Theme.of(context).colorScheme.secondary,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        // TODO: this funkage with Visibility can be replaced with a Toggle -sd
-        children: <Widget>[
-          Visibility(
-            visible: !_chanting.isSpecialVisible,
-            child: Row(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              buildAudioButton(_chanting.audioUrl),
-              buildInfoButton(),
-              buildBookmarkButton(),
-              buildShareButton()
-            ],
-          ),),
-          Visibility(
-            visible: _chanting.isSpecialVisible,
-            child: Row(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              buildAudioButton(_chanting.specialUrl, Theme.of(context).colorScheme.onSurfaceVariant),
-              buildInfoButton(),
-              buildBookmarkButton(),
-              buildShareButton()
-            ],
-          ),),
-        ],
+  Widget buildButtonFooter() {
+    final special = _chanting.isSpecialVisible;
+    return CardFooter([
+      // The key makes a new player when the double-tap swaps the recording.
+      AudioButton(
+        key: ValueKey(special),
+        audioUrl: special ? _chanting.specialUrl : _chanting.audioUrl,
+        overrideColor: special ? Theme.of(context).colorScheme.onSurfaceVariant : null,
       ),
-    );
+      if (widget.data.isBookmarkable) BookmarkButton(widget.data, widget.database),
+      buildShareButton(),
+      MoreButton([
+        buildExpandAction(),
+        MoreAction(I18n.get(_citationVisible ? "hide_source" : "show_source"), Icons.info_outline, () {
+          setState(() {
+            _citationVisible = !_citationVisible;
+            // The source is under the translation, so open the card to show it.
+            if (_citationVisible) _expanded = true;
+          });
+        }),
+        MoreAction(I18n.get("copy_text"), Icons.copy, () => copyText("${getPali()}\n\n${getTranslation()}")),
+      ]),
+    ]);
   }
 
-  AudioButton buildAudioButton(Uri? url, [Color? color]) {
-    log2("Audio button URL is: $url");
-    return AudioButton(audioUrl: url, overrideColor: color);
+  void copyText(String text) {
+    Clipboard.setData(ClipboardData(text: text));
+    final scheme = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: scheme.secondary,
+      content: Text(I18n.get("copied"), style: TextStyle(color: scheme.onSecondary)),
+    ));
+  }
+
+  MoreAction buildExpandAction() {
+    return MoreAction(I18n.get(_expanded ? "show_less" : "show_all"),
+        _expanded ? Icons.unfold_less : Icons.unfold_more,
+        () => setState(() => _expanded = !_expanded));
   }
 
   ShareButton buildShareButton() {
@@ -264,15 +270,6 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
           [await img.toXFile()],
           subject: I18n.get("share_words_of_buddha"));
     } : null);
-  }
-
-  Visibility buildBookmarkButton() {
-    return Visibility(visible: widget.data.isBookmarkable,
-                      child: BookmarkButton(widget.data, widget.database));
-  }
-
-  InfoButton buildInfoButton() {
-    return InfoButton(toggle: _citationToggle, onPressed: () { setState(() {}); });
   }
 
 }

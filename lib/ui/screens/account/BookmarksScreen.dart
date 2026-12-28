@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:patta/local_database/database.dart';
 import 'package:patta/local_database/drift_converters.dart' as drift_converters;
 import 'package:patta/app/I18n.dart';
+import 'package:patta/app/library_preferences.dart';
+import 'package:patta/model/Video.dart';
+import 'package:patta/ui/screens/library/video_widgets.dart';
 import 'package:patta/ui/common/pariyatti_icons.dart';
 import 'package:patta/model/DohaCardModel.dart';
 import 'package:patta/model/OverlayInspirationCardModel.dart';
@@ -33,7 +36,10 @@ class BookmarksTab extends StatelessWidget {
             AsyncSnapshot<List<DatabaseCard>> snapshot,
             ) {
           if (snapshot.hasData && snapshot.data != null) {
-            return _buildCardsList(context, snapshot.data!, database);
+            return ListenableBuilder(
+              listenable: VideoBookmarks.instance,
+              builder: (context, _) => _buildCardsList(context, snapshot.data!, database),
+            );
           } else if (snapshot.hasError) {
             return _buildError(context);
           } else {
@@ -81,7 +87,8 @@ class BookmarksTab extends StatelessWidget {
         .map((dbCard) => drift_converters.toCardModel(dbCard))
         .where((card) => (card != null))
         .toList();
-    if (cardModels.isEmpty) {
+    final videos = VideoBookmarks.instance.videos;
+    if (cardModels.isEmpty && videos.isEmpty) {
       return Center(
         child: Text(
           I18n.get("nothing_bookmarked"),
@@ -94,9 +101,12 @@ class BookmarksTab extends StatelessWidget {
       );
     } else {
       return ListView.builder(
-        itemCount: cardModels.length,
+        itemCount: cardModels.length + 1,
         itemBuilder: (context, index) {
-          final card = cardModels[index];
+          if (index == 0) {
+            return _buildVideos(context, videos);
+          }
+          final card = cardModels[index - 1];
           if (card is StackedInspirationCardModel) {
             return StackedInspirationCard(card, database);
           } else if (card is PaliWordCardModel) {
@@ -114,5 +124,16 @@ class BookmarksTab extends StatelessWidget {
         },
       );
     }
+  }
+
+  Widget _buildVideos(BuildContext context, List<Video> videos) {
+    if (videos.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SectionHeading(I18n.get("videos")),
+      for (final video in videos) VideoRow(video, onTap: () => openVideo(context, video, videos)),
+      const SizedBox(height: 8),
+    ]);
   }
 }

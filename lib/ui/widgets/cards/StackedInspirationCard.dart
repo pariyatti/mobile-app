@@ -6,6 +6,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:patta/local_database/database.dart';
 import 'package:patta/app/I18n.dart';
 import 'package:patta/ui/common/bookmark_button.dart';
+import 'package:patta/ui/common/card_footer.dart';
 import 'package:patta/ui/common/card_header.dart';
 import 'package:patta/ui/common/pariyatti_icons.dart';
 import 'package:patta/ui/common/share_button.dart';
@@ -112,7 +113,7 @@ class _StackedInspirationCardState extends State<StackedInspirationCard> {
                               padding: const EdgeInsets.all(12.0),
                               child: Text(
                                   widget.data.text ?? "<text ${I18n.get("was_empty")}>",
-                                  style: serifFont(context: context, textStyle: TextStyle(fontStyle: FontStyle.italic, fontSize: 21.0))
+                                  style: serifFont(context: context, textStyle: TextStyle(fontStyle: FontStyle.italic, fontSize: 20.0))
                               ),
                             ),
                           ])
@@ -130,17 +131,11 @@ class _StackedInspirationCardState extends State<StackedInspirationCard> {
     );
   }
 
-  Container buildButtonFooter() {
-    return Container(
-      color: Theme.of(context).colorScheme.secondary,
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          buildBookmarkButton(),
-          buildShareButton()
-        ],
-      ),
-    );
+  Widget buildButtonFooter() {
+    return CardFooter([
+      if (widget.data.isBookmarkable) BookmarkButton(widget.data, widget.database),
+      buildShareButton(),
+    ]);
   }
 
   ShareButton buildShareButton() {
@@ -151,12 +146,5 @@ class _StackedInspirationCardState extends State<StackedInspirationCard> {
           [await img.toXFile()],
           subject: I18n.get("share_inspiration"));
     } : null);
-  }
-
-  Visibility buildBookmarkButton() {
-    return Visibility(
-          visible: widget.data.isBookmarkable,
-          child: BookmarkButton(widget.data, widget.database),
-        );
   }
 }

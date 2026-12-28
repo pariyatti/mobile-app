@@ -37,7 +37,7 @@ const Map<String, IconData> _iconMissing = {
 //       https://fonts.google.com/icons?selected=Material+Icons
 const Map<IconName, Map<String, IconData>> _iconMap = {
   IconName.share: {
-    'default': Icons.share,
+    'default': Icons.ios_share,
     'ios': CupertinoIcons.share,
   },
   IconName.book: {

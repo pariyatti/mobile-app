@@ -6,11 +6,13 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:patta/local_database/database.dart';
 import 'package:patta/app/I18n.dart';
 import 'package:patta/ui/common/bookmark_button.dart';
+import 'package:patta/ui/common/card_footer.dart';
 import 'package:patta/ui/common/card_header.dart';
 import 'package:patta/ui/common/pariyatti_icons.dart';
 import 'package:patta/ui/common/share_button.dart';
 import 'package:patta/model/OverlayInspirationCardModel.dart';
 import 'package:patta/app/app_themes.dart';
+import 'package:patta/app/style.dart';
 import 'package:patta/ui/common/shared_image.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -109,21 +111,33 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
                       );
                     },
                   ),
+                  // Darkens the bottom of the picture so light text stays readable.
+                  if (AppThemes.overlayText(widget.data.textColor).computeLuminance() > 0.5)
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [0.45, 1.0],
+                            colors: [Color(0x00000000), Color(0xcc000000)],
+                          ),
+                        ),
+                      ),
+                    ),
                   Positioned.fill(
                     child: Align(
-                      alignment: Alignment.bottomCenter,
+                      alignment: Alignment.bottomLeft,
                       child: Visibility(
                         visible: loaded,
                         child: Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.all(12.0),
                           child: Text(
                             widget.data.text ?? "<inspiration text ${I18n.get("was_empty")}>",
-                            style: TextStyle(
-                                inherit: true,
-                                fontSize: 20.0,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Serif',
-                                color: AppThemes.overlayText(widget.data.textColor)),
+                            style: serifFont(
+                                context: context,
+                                color: AppThemes.overlayText(widget.data.textColor),
+                                textStyle: TextStyle(fontStyle: FontStyle.italic, fontSize: 20.0)),
                           ),
                         ),
                       ),
@@ -134,21 +148,11 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
             );
   }
 
-  Container buildButtonFooter() {
-    return Container(
-      color: Theme.of(context).colorScheme.secondary,
-      child: Row(mainAxisSize: MainAxisSize.max, children: [
-        buildBookmarkButton(),
-        buildShareButton(),
-      ]),
-    );
-  }
-
-  Visibility buildBookmarkButton() {
-    return Visibility(
-        child: BookmarkButton(widget.data, widget.database),
-        visible: widget.data.isBookmarkable,
-      );
+  Widget buildButtonFooter() {
+    return CardFooter([
+      if (widget.data.isBookmarkable) BookmarkButton(widget.data, widget.database),
+      buildShareButton(),
+    ]);
   }
 
   ShareButton buildShareButton() {
