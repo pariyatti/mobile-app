@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:patta/app/I18n.dart';
+import 'package:patta/model/HumanDate.dart';
 import 'package:patta/ui/common/pariyatti_icons.dart';
 import 'package:patta/ui/common/slivered_view.dart';
 import 'package:patta/ui/screens/account/AccountScreen.dart';
@@ -9,7 +10,7 @@ import 'package:patta/ui/screens/today/TodayScreen.dart';
 
 
 // TODO: remove duplication
-enum HomeScreenTab { TODAY, LIBRARY, DONATE, ACCOUNT }
+enum HomeScreenTab { TODAY, LIBRARY, ACCOUNT, DONATE }
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -35,21 +36,18 @@ class _HomeScreenState extends State<HomeScreen> {
         titleText = '${I18n.get("today")}';
         bodyWidget = SliveredView(
           title: titleText,
+          overline: HumanDate(DateTime.now()).toString(),
           body: TodayScreen(),
         );
         break;
       case HomeScreenTab.LIBRARY:
         // TODO: remove duplication
         bottomNavigationBarIndex = 1;
-        titleText = '${I18n.get("library")} ';
-        bodyWidget = SliveredView(
-            title: titleText,
-            body: LibraryScreen()
-        );
+        bodyWidget = LibraryScreen();
         break;
       case HomeScreenTab.DONATE:
         // TODO: remove duplication
-        bottomNavigationBarIndex = 2;
+        bottomNavigationBarIndex = 3;
         titleText = '${I18n.get("donate")}';
         bodyWidget = SliveredView(
           title: titleText,
@@ -58,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
       case HomeScreenTab.ACCOUNT:
         // TODO: remove duplication
-        bottomNavigationBarIndex = 3;
+        bottomNavigationBarIndex = 2;
         titleText = '${I18n.get("account")}';
         bodyWidget = SliveredView(
           title: titleText,
@@ -80,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
             icon: Icon(
               PariyattiIcons.get(IconName.today),
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: Theme.of(context).colorScheme.onSecondary,
             ),
             activeIcon: Icon(
               PariyattiIcons.get(IconName.today),
@@ -91,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
               icon: Icon(
                 PariyattiIcons.get(IconName.book),
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSecondary,
               ),
               activeIcon: Icon(
                 PariyattiIcons.get(IconName.book),
@@ -101,25 +99,25 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           BottomNavigationBarItem(
               icon: Icon(
-                Icons.volunteer_activism,
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-              activeIcon: Icon(
-                Icons.volunteer_activism,
-                color: Theme.of(context).colorScheme.inversePrimary,
-              ),
-              label: I18n.get("donate")
-          ),
-          BottomNavigationBarItem(
-              icon: Icon(
                 PariyattiIcons.get(IconName.person),
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: Theme.of(context).colorScheme.onSecondary,
               ),
               activeIcon: Icon(
                 PariyattiIcons.get(IconName.person),
                 color: Theme.of(context).colorScheme.inversePrimary,
               ),
               label: I18n.get("account")
+          ),
+          BottomNavigationBarItem(
+              icon: Icon(
+                Icons.volunteer_activism,
+                color: Theme.of(context).colorScheme.onSecondary,
+              ),
+              activeIcon: Icon(
+                Icons.volunteer_activism,
+                color: Theme.of(context).colorScheme.inversePrimary,
+              ),
+              label: I18n.get("donate")
           ),
         ],
         onTap: (int tappedItemIndex) {

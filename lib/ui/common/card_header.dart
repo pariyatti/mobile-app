@@ -9,7 +9,7 @@ class CardHeader extends Container {
       child: Text(text.toUpperCase(), style: GoogleFonts.getFont('Inter', textStyle: TextStyle(
         inherit: true,
         fontSize: 14.0,
-        fontWeight: FontWeight.normal,
+        fontWeight: FontWeight.w500,
         color: Theme.of(context).colorScheme.onBackground,
       )))
   );

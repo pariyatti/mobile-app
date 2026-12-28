@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:patta/app/preferences.dart';
 import 'package:patta/local_database/database.dart';
@@ -8,7 +9,10 @@ import 'package:patta/model/Language.dart';
 import 'package:patta/app/I18n.dart';
 import 'package:patta/ui/common/audio_button.dart';
 import 'package:patta/ui/common/bookmark_button.dart';
+import 'package:patta/ui/common/card_footer.dart';
 import 'package:patta/ui/common/card_header.dart';
+import 'package:patta/ui/common/fading_text_box.dart';
+import 'package:patta/ui/common/more_button.dart';
 import 'package:patta/ui/common/share_button.dart';
 import 'package:patta/model/DohaCardModel.dart';
 import 'package:patta/app/style.dart';
@@ -30,6 +34,7 @@ class DohaCard extends StatefulWidget {
 class _DohaCardState extends State<DohaCard> {
   final GlobalKey _renderKey = new GlobalKey();
   bool _translationVisible = true;
+  bool _expanded = false;
   late Uri _originalAudioUrl;
   Language _selectedLanguage = Language.eng;
   late bool loaded;
@@ -90,7 +95,12 @@ class _DohaCardState extends State<DohaCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     CardHeader(context, I18n.get("dhamma_verse"), Theme.of(context).colorScheme.surface),
-                    buildOverlayWords(),
+                    FadingTextBox(
+                      expanded: _expanded,
+                      onExpand: () => setState(() => _expanded = true),
+                      text: buildWords(),
+                      child: buildOverlayWords(),
+                    ),
                     buildButtonFooter(),
                   ],
                 ),
@@ -120,40 +130,44 @@ class _DohaCardState extends State<DohaCard> {
                 )
               )
             ),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: loaded,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _translationVisible = !_translationVisible;
-                          });
-                        },
-                        child: getPaliText(),
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Visibility(
-                    visible: _translationVisible,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: getTranslationText(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            buildWords(),
           ],
         ),
       ),
+    );
+  }
+
+  Widget buildWords() {
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: loaded,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _translationVisible = !_translationVisible;
+                  });
+                },
+                child: getPaliText(),
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.topLeft,
+          child: Visibility(
+            visible: _translationVisible,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: getTranslationText(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -163,19 +177,33 @@ class _DohaCardState extends State<DohaCard> {
   Text getPaliText() => Text(getPali(), style: serifFont(context: context));
   String getPali() => widget.data.doha ?? "<words field ${I18n.get("was_empty")}>";
 
-  Container buildButtonFooter() {
-    return Container(
-      color: Theme.of(context).colorScheme.secondary,
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          buildAudioButton(),
-          buildBookmarkButton(),
-          buildShareButton()
-        ],
-      ),
-    );
+  Widget buildButtonFooter() {
+    return CardFooter([
+      buildAudioButton(),
+      if (widget.data.isBookmarkable) BookmarkButton(widget.data, widget.database),
+      buildShareButton(),
+      MoreButton([
+        buildExpandAction(),
+        MoreAction(I18n.get("copy_text"), Icons.copy, () => copyText("${getPali()}\n\n${getTranslation()}")),
+      ]),
+    ]);
   }
+
+  void copyText(String text) {
+    Clipboard.setData(ClipboardData(text: text));
+    final scheme = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: scheme.secondary,
+      content: Text(I18n.get("copied"), style: TextStyle(color: scheme.onSecondary)),
+    ));
+  }
+
+  MoreAction buildExpandAction() {
+    return MoreAction(I18n.get(_expanded ? "show_less" : "show_all"),
+        _expanded ? Icons.unfold_less : Icons.unfold_more,
+        () => setState(() => _expanded = !_expanded));
+  }
+
 
   AudioButton buildAudioButton() {
     return AudioButton(audioUrl: _originalAudioUrl);
@@ -189,11 +217,6 @@ class _DohaCardState extends State<DohaCard> {
           [await img.toXFile()],
           subject: I18n.get("share_dhamma_verse"));
     } : null);
-  }
-
-  Visibility buildBookmarkButton() {
-    return Visibility(visible: widget.data.isBookmarkable,
-                      child: BookmarkButton(widget.data, widget.database));
   }
 
 }

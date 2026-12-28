@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:patta/local_database/database.dart';
 import 'package:patta/local_database/drift_converters.dart' as drift_converters;
-import 'package:patta/ui/common/pariyatti_icons.dart';
+import 'package:patta/ui/common/bookmark_icon.dart';
 import 'package:patta/model/CardModel.dart';
 
 class BookmarkButton extends StatelessWidget {
@@ -18,18 +18,11 @@ class BookmarkButton extends StatelessWidget {
         builder: (context, snapshot) {
           final isBookmarked = (snapshot.hasData && snapshot.data != null);
 
-          Icon icon;
-          if (isBookmarked) {
-            icon = Icon(
-              PariyattiIcons.get(IconName.bookmarkFilled),
-              color: Theme.of(context).colorScheme.onSecondary,
-            );
-          } else {
-            icon = Icon(
-              PariyattiIcons.get(IconName.bookmark),
-              color: Theme.of(context).colorScheme.onSecondary,
-            );
-          }
+          final icon = BookmarkIcon(
+            isBookmarked: isBookmarked,
+            color: Theme.of(context).colorScheme.onSecondary,
+            backgroundColor: Theme.of(context).colorScheme.secondary,
+          );
           return MaterialButton(
             padding: EdgeInsets.zero,
             child: icon,

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:patta/app/I18n.dart';
+import 'package:patta/app/app_constants.dart';
 import 'package:patta/app/app_themes.dart';
 import 'package:patta/ui/common/pariyatti_icons.dart';
 import 'package:patta/ui/screens/account/BookmarksScreen.dart';
@@ -42,7 +43,7 @@ class _AccountScreenState extends State<AccountScreen> {
             title: Text(I18n.get("subscribe_to_newsletter")),
             onPressed: (context) {
               // TODO: replace with in-app subscription?
-              tryLaunchUrl("https://store.pariyatti.org/newsletter-subscription");
+              tryLaunchUrl(AppConstants.NEWSLETTER_URL);
             },
           ),
           SettingsTile.navigation(

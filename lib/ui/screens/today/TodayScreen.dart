@@ -10,6 +10,7 @@ import 'package:patta/ui/widgets/cards/DohaCard.dart';
 import 'package:patta/ui/widgets/cards/EmptyCard.dart';
 import 'package:patta/ui/widgets/cards/OverlayInspirationCard.dart';
 import 'package:patta/ui/widgets/cards/PaliWordCard.dart';
+import 'package:patta/ui/widgets/cards/PromoCard.dart';
 import 'package:patta/ui/widgets/cards/StackedInspirationCard.dart';
 import 'package:patta/ui/widgets/cards/WordsOfBuddhaCard.dart';
 import 'package:patta/ui/common/pariyatti_icons.dart';
@@ -42,7 +43,7 @@ class TodayScreen extends StatelessWidget {
             return _buildError(context, new Exception(firstCard.errorMsg), IconName.networkError);
           }
           var feed = TodayFeed.from(snapshot.data!).filter().tagDates();
-          return _buildCardsList(feed, context);
+          return _TodayCards(feed);
         } else if (snapshot.hasError) {
           //  TODO: Log the error
           log("Data from snapshot: ${snapshot.data.toString()}");
@@ -57,49 +58,6 @@ class TodayScreen extends StatelessWidget {
   Widget _buildLoadingIndicator() {
     return Center(
       child: CircularProgressIndicator(),
-    );
-  }
-
-  Widget _buildCardsList(TodayFeed feed, BuildContext context) {
-    return ListView.builder(
-      itemCount: feed.length,
-      itemBuilder: (context, index) {
-        final card = feed.get(index);
-        if (card is DateCardModel) {
-          return DateCard(
-            card,
-            Provider.of<PariyattiDatabase>(context),
-          );
-        } else if (card is StackedInspirationCardModel) {
-          return StackedInspirationCard(
-            card,
-            Provider.of<PariyattiDatabase>(context),
-          );
-        } else if (card is OverlayInspirationCardModel) {
-          return OverlayInspirationCard(
-            card,
-            Provider.of<PariyattiDatabase>(context),
-          );
-        } else if (card is PaliWordCardModel) {
-          return PaliWordCard(
-            card,
-            Provider.of<PariyattiDatabase>(context),
-          );
-        } else if (card is WordsOfBuddhaCardModel) {
-          return WordsOfBuddhaCard(
-            card,
-            Provider.of<PariyattiDatabase>(context),
-          );
-        } else if (card is DohaCardModel) {
-          return DohaCard(
-            card,
-            Provider.of<PariyattiDatabase>(context),
-          );
-        }
-        else {
-          return EmptyCard(card, Provider.of<PariyattiDatabase>(context));
-        }
-      },
     );
   }
 
@@ -148,5 +106,65 @@ class TodayScreen extends StatelessWidget {
     } else {
       return exception.toString();
     }
+  }
+}
+
+/// The feed, with one of the app's own cards after each of the first days.
+class _TodayCards extends StatefulWidget {
+  final TodayFeed feed;
+  const _TodayCards(this.feed);
+
+  @override
+  State<_TodayCards> createState() => _TodayCardsState();
+}
+
+class _TodayCardsState extends State<_TodayCards> {
+  List<Object> _withPromos() {
+    // Each promo has its own place, so dismissing one doesn't bring up the next.
+    final promos = [...Promo.all];
+    final items = <Object>[];
+    for (var i = 0; i < widget.feed.length; i++) {
+      final card = widget.feed.get(i);
+      if (card is DateCardModel && items.isNotEmpty && promos.isNotEmpty) {
+        final promo = promos.removeAt(0);
+        if (promo.isVisible) items.add(promo);
+      }
+      items.add(card);
+    }
+    return items;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _withPromos();
+    final database = Provider.of<PariyattiDatabase>(context);
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: items.length,
+      itemBuilder: (context, index) => _buildItem(items[index], database),
+    );
+  }
+
+  // The keys keep each card's state with it when a promo is dismissed.
+  Widget _buildItem(Object item, PariyattiDatabase database) {
+    if (item is Promo) {
+      return PromoCard(item, key: ValueKey(item.key), onDismissed: () => setState(() {}));
+    }
+    final card = item as CardModel;
+    final key = ValueKey(card.id);
+    if (card is DateCardModel) {
+      return DateCard(card, database, key: key);
+    } else if (card is StackedInspirationCardModel) {
+      return StackedInspirationCard(card, database, key: key);
+    } else if (card is OverlayInspirationCardModel) {
+      return OverlayInspirationCard(card, database, key: key);
+    } else if (card is PaliWordCardModel) {
+      return PaliWordCard(card, database, key: key);
+    } else if (card is WordsOfBuddhaCardModel) {
+      return WordsOfBuddhaCard(card, database, key: key);
+    } else if (card is DohaCardModel) {
+      return DohaCard(card, database, key: key);
+    }
+    return EmptyCard(card, database, key: key);
   }
 }

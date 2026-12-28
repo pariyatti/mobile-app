@@ -4,6 +4,7 @@ import 'package:patta/local_database/database.dart';
 import 'package:patta/app/I18n.dart';
 import 'package:patta/model/Language.dart';
 import 'package:patta/ui/common/bookmark_button.dart';
+import 'package:patta/ui/common/card_footer.dart';
 import 'package:patta/ui/common/card_header.dart';
 import 'package:patta/ui/common/share_button.dart';
 import 'package:patta/model/PaliWordCardModel.dart';
@@ -60,7 +61,7 @@ class _PaliWordCardState extends State<PaliWordCard> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    CardHeader(context, I18n.get("pali_word"), Theme.of(context).colorScheme.surface),
+                    CardHeader(context, I18n.get("pali_word_of_the_day"), Theme.of(context).colorScheme.surface),
                     buildPaliWord(context),
                     buildButtonFooter(context)
                   ],
@@ -80,6 +81,11 @@ class _PaliWordCardState extends State<PaliWordCard> {
         Stack(
           clipBehavior: Clip.hardEdge,
           children: [
+            Positioned(
+              right: -12,
+              bottom: -20,
+              child: Icon(Icons.translate, size: 112, color: Theme.of(context).colorScheme.background),
+            ),
             Column(
               children: [
                 Align(
@@ -102,8 +108,8 @@ class _PaliWordCardState extends State<PaliWordCard> {
                       vertical: 8.0,
                     ),
                     child: Text(
-                        I18n.get("translation"),
-                        style: sanSerifFont(context: context, fontSize: 14.0, color: Theme.of(context).colorScheme.onBackground)
+                        getTranslationLanguage().name.toUpperCase(),
+                        style: sanSerifFont(context: context, fontSize: 13.0, color: Theme.of(context).colorScheme.onBackground)
                     ),
                   ),
                 ),
@@ -122,13 +128,18 @@ class _PaliWordCardState extends State<PaliWordCard> {
     );
   }
 
-  Text getTranslationText() => Text(getTranslation(), style: serifFont(context: context));
+  // Translations fall back to English, so the label has to as well.
+  Language getTranslationLanguage() =>
+      widget.data.translations!.translations.containsKey(_selectedLanguage.code) ? _selectedLanguage : Language.eng;
+
+  Text getTranslationText() => Text(getTranslation(),
+      style: sanSerifFont(context: context).copyWith(fontWeight: FontWeight.w600));
   String getTranslation() => widget.data.translations![_selectedLanguage.code] ?? "<translation ${I18n.get("was_empty")}>";
 
   Text getPaliText() => Text(getPali(), style: serifFont(context: context));
   String getPali() => widget.data.pali ?? "<words field ${I18n.get("was_empty")}>";
 
-  Container buildButtonFooter(context) {
+  Widget buildButtonFooter(context) {
     var listOfButtons = <Widget>[];
     if (widget.data.isBookmarkable) {
       listOfButtons.add(BookmarkButton(widget.data, widget.database));
@@ -143,12 +154,6 @@ class _PaliWordCardState extends State<PaliWordCard> {
       },
     ));
 
-    return Container(
-      color: Theme.of(context).colorScheme.secondary,
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: listOfButtons,
-      ),
-    );
+    return CardFooter(listOfButtons);
   }
 }

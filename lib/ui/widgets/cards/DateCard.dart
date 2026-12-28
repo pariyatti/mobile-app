@@ -29,8 +29,8 @@ class _DateCardState extends State<DateCard> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              vertical: 4.0,
-              horizontal: 14.0 // 12 + 2
+              vertical: 8.0,
+              horizontal: 16.0
             ),
             child: Text(
               widget.data.humanDate.toUpperCase() ?? "<date ${I18n.get("was_empty")}>",
