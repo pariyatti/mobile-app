@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patta/local_database/database.dart';
 import 'package:patta/local_database/drift_converters.dart' as drift_converters;
 import 'package:patta/ui/common/pariyatti_icons.dart';

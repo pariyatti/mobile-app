@@ -1,5 +1,5 @@
 env = staging
-.PHONY: help init-flutter init test run
+.PHONY: help init-flutter init test run build
 # HELP sourced from https://gist.github.com/prwhite/8168133
 
 # Add help text after each target name starting with '\#\#'
@@ -25,14 +25,14 @@ init-clean: ##@Setup Remove Flutter packages
 	flutter pub cache clean
 
 init-flutter:  # Hidden@Setup Download Flutter deps, precompile
-	flutter pub get
+	flutter pub get --enforce-lockfile
 
 init-icons: init-flutter
-	flutter pub run flutter_launcher_icons:main
+	dart run flutter_launcher_icons:main
 
-init: init-flutter ##@Setup Default config + pub get
-	# sudo gem install cocoapods
-	gem install cocoapods # assume rbenv, not system ruby
+init: ##@Setup Install pinned tools (mise.toml) + pub get
+	mise install
+	mise exec -- flutter pub get --enforce-lockfile
 
 configure-ci-xcode:  # Hidden@Setup Force Codemagic XCode Profile
 	./bin/configure_ci_xcode.sh
@@ -61,12 +61,12 @@ repair-xcode: ##@Development Run a build in XCode to repair mysterious failures
 	open ios/Runner.xcworkspace
 
 build: ##@Development (Re)build project
-	flutter pub get
+	flutter pub get --enforce-lockfile
 	./bin/rebuild_ios.sh
-	flutter pub run build_runner build --delete-conflicting-outputs
+	dart run build_runner build --delete-conflicting-outputs
 
 watch: ##@Development Build continuously (gen files)
-	flutter packages pub run build_runner watch --delete-conflicting-outputs
+	dart run build_runner watch --delete-conflicting-outputs
 
 test: ##@Development Run tests against a connected device
 	flutter test --machine

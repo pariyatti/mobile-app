@@ -35,7 +35,7 @@ class GetDio {
         // Check cache first and return cached data if supplied maxAge
         // has not elapsed.
         if (cacheEnabled) {
-          final key = CacheOptions.defaultCacheKeyBuilder(options);
+          final key = CacheOptions.defaultCacheKeyBuilder(url: options.uri);
           final cache = await cacheStore.get(key);
           if (cache != null &&
               cacheOptions != null &&

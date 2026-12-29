@@ -9,7 +9,6 @@
   if [ "$(uname)" == "Darwin" ]; then
     (
       cd ios
-      rm -rf Podfile.lock
       rm -rf ./Pods
       pod cache clean --all
     )
