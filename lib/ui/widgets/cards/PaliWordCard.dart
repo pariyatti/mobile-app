@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patta/app/preferences.dart';
 import 'package:patta/local_database/database.dart';
 import 'package:patta/app/I18n.dart';

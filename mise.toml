@@ -1,0 +1,7 @@
+# Pinned toolchain: see doc/arch/adr-0001-os-support-and-dependency-pinning.md.
+# Keep flutter, java and cocoapods in sync with codemagic.yaml.
+[tools]
+flutter = "3.50.4"
+java = "temurin-17.0.21.1+2"
+cocoapods = "1.17.0"
+android-sdk = "24.0" # Android SDK command-line tools (sdkmanager, avdmanager)

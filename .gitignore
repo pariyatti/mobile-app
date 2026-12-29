@@ -6,7 +6,6 @@
 build/
 .flutter-plugins
 .flutter-plugins-dependencies
-pubspec.lock
 ios/Flutter/.last_build_id
 
 # Directory created by dartdoc
