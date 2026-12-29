@@ -47,7 +47,7 @@ android {
 
     defaultConfig {
         applicationId 'app.pariyatti'
-        minSdkVersion 24
+        minSdkVersion 26
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
