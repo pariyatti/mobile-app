@@ -10,24 +10,33 @@
 
 ## Tool Versions
 
-* Ubuntu 22.04
-* MacOS 13.2.1
-* JDK 17
-* Android Studio 22.2.1
-* XCode 15
-* Flutter:
+Tool versions are pinned (see [ADR 0001](doc/arch/adr-0001-os-support-and-dependency-pinning.md)).
+Install them with [mise](https://mise.jdx.dev), from the repo root:
 
+```sh
+mise install    # Flutter, JDK, CocoaPods and the Android SDK command-line tools, from mise.toml
 ```
-% flutter --version
-Flutter 3.22.2 • channel stable • https://github.com/flutter/flutter.git
-Framework • revision 761747bfc5 (2 weeks ago) • 2024-06-05 22:15:13 +0200
-Engine • revision edd8546116
-Tools • Dart 3.4.3 • DevTools 2.34.3
-```
+
+| Tool | Version | Pinned in |
+|---|---|---|
+| Flutter | 3.50.4 (Dart 3.14.4) | `mise.toml`, `codemagic.yaml`, `pubspec.yaml` (minimum) |
+| JDK | 17 | `mise.toml`, `codemagic.yaml` |
+| CocoaPods | 1.17.0 | `mise.toml`, `codemagic.yaml` |
+| Xcode | 27.2 (CI) | `codemagic.yaml` |
+| Gradle / AGP / Kotlin | 9.5.1 / 9.3.3 / 2.4.20 | `android/gradle/wrapper/gradle-wrapper.properties`, `android/settings.gradle` |
+| Dart and native packages | | `pubspec.lock`, `ios/Podfile.lock` |
+
+## Supported OS Versions
+
+* **iOS 15.0** and newer
+* **Android 8.0 (Oreo, API 26)** and newer
+
+We support every OS release that [endoflife.date](https://endoflife.date) lists as security-supported,
+and older releases only while that costs nothing (see [ADR 0001](doc/arch/adr-0001-os-support-and-dependency-pinning.md)).
 
 ## Dev Setup: Android
 
-1. Install Java (Linux or MacOS): `sudo apt-get install openjdk-17-jdk`
+1. Install [mise](https://mise.jdx.dev), then run `mise install` from the repo root (installs Java, Flutter and the Android SDK command-line tools)
 2. Install Linux deps:
    - `sudo apt install net-tools clang ninja-build google-android-platform-tools-installer`
 3. Install Android Studio:
@@ -42,8 +51,7 @@ Tools • Dart 3.4.3 • DevTools 2.34.3
    - Install the Android Studio Flutter Plugin
    - (Optional, Linux) Configure udev to collect logs from a hardware device attached by USB:
      - `sudo apt-get install adb && sudo usermod -aG plugdev $LOGNAME`
-4. Install Flutter: https://flutter.dev/docs/get-started/install
-   - run `flutter doctor` and follow any remaining instructions
+4. Run `flutter doctor` and follow any remaining instructions
 
 ### Troubleshooting Android
 
@@ -63,18 +71,10 @@ adb start-server
 
 ## Dev Setup: iOS
 
-1. Install Java (MacOS):
-   - Download JDK 17: https://jdk.java.net/17/
-   - `cd ~/Downloads && tar xzf tar xzf openjdk-17.0.0_osx-x64_bin.tar.gz`
-   - `sudo mv jdk-17.0.0.jdk /Library/Java/JavaVirtualMachines/.`
-   - `echo 'export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.0.0.jdk/Contents/Home' >> ~/.zshrc` # or `.bash_profile`
-2. Install Ruby (MacOS, rbenv):
-   - https://github.com/rbenv/rbenv
-   - `rbenv install 3.2.2`
-3. Install Xcode
-4. Install Flutter: https://flutter.dev/docs/get-started/install
+1. Install [mise](https://mise.jdx.dev), then run `mise install` from the repo root (installs Java, Flutter and CocoaPods)
+2. Install Xcode
+3. Set up Flutter:
    - run `flutter precache` and `flutter doctor` and follow any remaining instructions
-   - when installing CocoaPods, prefer the local, rbenv-managed `--user-install` option
    - required on Mac as of 2021-02-06: `ln -s ~/Library/Application\ Support/Google/AndroidStudio4.1/plugins ~/Library/Application\ Support/AndroidStudio4.1`
    - run `flutter devices` - if you get a "device busy" message, reboot MacOS and phone. This might be helpful: https://github.com/flutter/flutter/issues/66862 and https://github.com/flutter/flutter/issues/66862#issuecomment-758967875
 
@@ -151,13 +151,23 @@ make repair-xcode
 
 **Flutter Package Versioning Failures:**
 
-Try:
+Make sure you are using the pinned tools and packages. Don't upgrade them to fix a local build:
 
 ```sh
-flutter upgrade
-flutter pub upgrade
+mise install
+flutter pub get --enforce-lockfile
 make clean
 ```
+
+## Upgrading Dependencies
+
+Upgrades are a deliberate change of their own (see [ADR 0001](doc/arch/adr-0001-os-support-and-dependency-pinning.md)):
+
+1. Update the Flutter version in `mise.toml` and `codemagic.yaml` (and the minimum in `pubspec.yaml`), then `mise install`.
+2. `flutter pub upgrade --major-versions`, fix any breaking changes, and commit the updated `pubspec.lock`.
+3. Update Gradle, AGP and Kotlin to the newest versions the new Flutter supports
+   (see `maxKnownAndSupported*Version` in `packages/flutter_tools/lib/src/android/gradle_utils.dart` in the Flutter SDK).
+4. Build and test on the oldest and newest supported iOS and Android versions.
 
 
 ***
