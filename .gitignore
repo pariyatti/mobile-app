@@ -48,3 +48,6 @@ devtools_options.yaml
 # Open WebUI (ollama)
 .webui_secret_key
 
+# Mac
+.DS_Store
+
