@@ -1,94 +1,93 @@
 # Releasing the Pariyatti Mobile App
 
-Submission of apps to the android and iOS app stores happens during the CI builds on master branch. It is handled by codemagic pipeline and is part of codemagic.yaml configuration.
+Codemagic builds the app on every push to `master` and on every tag push (see `codemagic.yaml`). Each build uploads the Android app to the Google Play internal testing track and the iOS app to TestFlight, then emails app-alerts@pariyatti.org. Version numbers are `1.0.<build number>`, where the build number is Codemagic's.
 
-By default the submission is for internal dev testing equivalent for both the stores. This means only the users who are part of the internal dev testers shall get the testflight update(once it is added) or internal testing build from the Google play store. Reach out to the [Project Manager/Site Reliability Engineer](https://pariyatti.app/contributors.html) with the details of which Apple AppStore/Google Play email address you would like to get added to the list.
+Only internal testers get these builds: the internal testing track on Google Play, and the "Staff and Volunteers" group on TestFlight. To join, ask the [Project Manager/Site Reliability Engineer](https://pariyatti.app/contributors.html), giving the Google Play or Apple App Store email address you want added.
+
+## Before Releasing
+
+Test the build you are about to release (from TestFlight and the internal testing track) on both a real iPhone and a real Android phone:
+
+- **Minor changes**, such as small fixes or text changes: run the [smoke test](test/smoke.md).
+- **Larger changes**, such as large bug fixes, new features or dependency upgrades: run the [acceptance test](test/acceptance.md).
+
+Don't promote a build that fails its test.
 
 ## Android
 
 ### Android Overview
 
-The Google Play Console offers four tracks for release management:
-
-1. Internal Testing
-1. Closed Testing
-1. Open Testing
-1. Production
-
-For the Pariyatti Mobile app at this point we do not need four different channels. We are moving away from maintaining the app in four tracks to just the following tracks:
+The Google Play Console offers four tracks: internal testing, closed testing, open testing and production. We only use two:
 
 1. Internal Testing
 1. Production
 
-A simple workflow allows us to add upto 100 Internal testers for testing --> Production
-
-Any potential volunteer who would like to participate in testing of the app before it releases in production can request to be added internal testers group.
+Internal testing allows up to 100 testers. Any volunteer who wants to test the app before it reaches production can ask to join the internal testers.
 
 ### Android App release steps
 
-1. Login to the CodeMagic console and check that for the targest app version containing the commits that you would like to promote, app-release.aab has been submitted to internal track.
+1. Log in to the Codemagic console and check that `app-release.aab` was submitted to the internal track for the app version you want to release.
 ![CodeMagic Android internal track status](img/release/android/android-1-codemagic-publish.png)
 
-1. Head over to the Google Play console and confirm that the release is already present in internal testing
+1. In the Google Play Console, confirm that the release is in internal testing.
 ![Play console version confirmation](img/release/android/android-2-google-play-console-1-internal-testing.png)
 
-
-1. Promote to create production release directly
+1. Promote it directly to a production release.
 ![Play console production release](img/release/android/android-2-google-play-console-6-create-production-release.png)
 
-1. Confirm that the release notes are appropriate and submit for review. It can take anywhere from a few hours to 1-2 days for getting the approval from Play Store and the app being published
+1. Check the release notes and submit for review. Approval and publication can take from a few hours to 1-2 days.
 ![Play console review release notes](img/release/android/android-2-google-play-console-7-production-release-notes.png)
 
-1. You can check the status of your submission in the Production menu tab
+1. Follow the review's status in the Production tab.
 ![Play console follow status of release](img/release/android/android-2-google-play-console-8-release-review.png)
 
 ## iOS
 
-In iOS App Store Connect we have fewer tracks to manage. There are two at this point:
-
 ### iOS Overview
+
+App Store Connect has two tracks:
 
 1. TestFlight
 1. Production Release
 
-TestFlight requires special user invitation and the invited users need to install the TestFlight app on their iOS devices to get the version in TestFlight.
+Testers need an invitation, and must install the TestFlight app on their iPhone to get TestFlight builds.
 
 ### iOS App release steps
 
-1. Login to Apple Developer Console, and launch App Store Connnect.
+1. Log in to App Store Connect.
 
-1. TestFlight Release: Select the target version that is slated for a release and associate it with the internal group "Pariyatti Staff and Volunteers". Based on the changes, inform the internal communication thread that build is available to test.
+1. TestFlight: Codemagic adds each build to the "Staff and Volunteers" group automatically. Check that the version you want to release is there; if it isn't, add it to the group by hand. Then let the internal communication thread know the build is ready to test.
 
 ![App Store Connect Release TestFlight](img/release/ios/ios-1-appstore-connect-1-testflight.png)
 
-1. In case there is a need to modify the Group member list, head to the group in "Internal Testing". This shows the list of current members and the versions their TestFlight apps are running.
+1. To change who is in the group, open it under "Internal Testing". It lists the current members and the version each of them is running.
 
 ![App Store Connect TestFlight Groups](img/release/ios/ios-1-appstore-connect-2-grouplist.png)
 
-1. Production Release: Head to "App Store" tab in App Store Connect and click on the +(plus) icon besides the iOS app and enter the target semver of the app that was generated by CI as seen previously
+1. Production release: open the "App Store" tab, click the + (plus) icon beside the iOS app, and enter the version number from Codemagic (`1.0.<build number>`).
 
 ![App Store Connect New Production Release](img/release/ios/ios-1-appstore-connect-3-new-release.png)
 
-1. Add the release notes, these would highly be probably same accross both Android and iOS apps, unless we are addressing a platform specific issue.
+1. Add the release notes. They are usually the same as Android's, unless the release fixes something on one platform only.
 
 ![App Store Connect Production Release Notes](img/release/ios/ios-1-appstore-connect-4-whats-new.png)
 
-1. Select the target version in the "Build Section"
+1. Select the build in the "Build" section.
 
 ![App Store Connect Production Release Select Version](img/release/ios/ios-1-appstore-connect-5-select-build.png)
 
 ![App Store Connect Production Release Select Build](img/release/ios/ios-1-appstore-connect-6-add-build.png)
 
-1. Select automatic release and release to all the users. We are defaulting to the simplest release process.
+1. Choose automatic release to all users, the simplest option.
 
 ![App Store Connect Production Release Automatic](img/release/ios/ios-1-appstore-connect-7-automatic-release.png)
 
-1. Check the release information once and add it to queue using "Add for Review" button
+1. Check the release information, then click "Add for Review".
 
 ![App Store Connect Production Add to Review Queue](img/release/ios/ios-1-appstore-connect-8-add-for-review.png)
 
-1. Confirm submission and "Submit to App Review"
+1. Confirm with "Submit to App Review".
 
 ![App Store Connect Production Submit Review](img/release/ios/ios-1-appstore-connect-9-confirm-submission.png)
 
-Both the app release processes take a few hours typically to be approved and emails are sent to us once the app has been made live. So, watch out for those. Thank you!
+Both stores usually approve a release within a few hours and email us when it is live, so watch for those emails. Thank you!
